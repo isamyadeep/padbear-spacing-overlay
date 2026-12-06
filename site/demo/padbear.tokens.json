@@ -1,0 +1,59 @@
+{
+  "$schema": "./schemas/padbear-token-dictionary.schema.json",
+  "version": "1.0.0",
+  "project": "conductor",
+  "source": "styles/tokens.css (:root)",
+  "namingConvention": "--s-{step}",
+  "unit": "px",
+  "cssVariables": {
+    "--s-1": "4px",
+    "--s-2": "8px",
+    "--s-3": "12px",
+    "--s-4": "16px",
+    "--s-5": "20px",
+    "--s-6": "24px",
+    "--s-8": "32px",
+    "--s-10": "40px",
+    "--s-12": "48px",
+    "--gutter": "20px",
+    "--card-pad": "14px"
+  },
+  "tokens": {
+    "spacing": {
+      "minPx": 4,
+      "maxPx": 48,
+      "scale": [
+        { "name": "--s-1", "value": "4px", "usage": "hairline inset — icon-to-label, badge padding, tight chip rows" },
+        { "name": "--s-2", "value": "8px", "usage": "default intra-component gap — button padding, list row x-padding, icon gaps, stat sub-line offsets" },
+        { "name": "--s-3", "value": "12px", "usage": "card inner spacing, stacked control gaps" },
+        { "name": "--s-4", "value": "16px", "usage": "panel/section padding, grid gaps between cards" },
+        { "name": "--s-5", "value": "20px", "usage": "page gutter equivalent (mirrors --gutter), section insets" },
+        { "name": "--s-6", "value": "24px", "usage": "large section padding, vertical rhythm between blocks" },
+        { "name": "--s-8", "value": "32px", "usage": "page-level top/bottom padding, hero spacing" },
+        { "name": "--s-10", "value": "40px", "usage": "full-page section separation, empty-state breathing room" },
+        { "name": "--s-12", "value": "48px", "usage": "maximum scale step — top-of-page / marketing-style blocks" }
+      ]
+    },
+    "cornerRadius": {
+      "note": "Informational only. Radius regions (r_*) are never reconciled against the spacing scale; values here document what the project already uses so r_* records can be cross-checked.",
+      "scale": [
+        { "name": "--r-xs", "value": "3px", "usage": "badges, tags" },
+        { "name": "--r-sm", "value": "5px", "usage": "buttons, inputs, menu items" },
+        { "name": "--r", "value": "7px", "usage": "cards, panels" },
+        { "name": "--r-lg", "value": "9px", "usage": "modals, popovers" },
+        { "name": "--r-full", "value": "999px", "usage": "pills, avatars" }
+      ]
+    }
+  },
+  "frameworks": {},
+  "notes": [
+    "No Tailwind, no package.json, no bundler: this is static HTML + hand-written CSS (styles/tokens.css, styles/app.css). Styling owner is always a stylesheet rule.",
+    "styles/app.css has 134 raw px spacing declarations and does NOT use the --s-* scale. Raw px is the project's intentional convention: DO NOT rewrite existing hardcoded px values into vars. Use the scale for reference only (nearest-token warnings, new work), never as a retro-fit.",
+    "Resolution order is object order: --s-* first so the named scale wins over the two semantic aliases at equal px. 20px resolves to --s-5, not --gutter; 14px resolves to --card-pad.",
+    "--gutter (20px) is a layout alias, not a scale step: only substitute it where the declaration already expresses a page gutter. --card-pad (14px) is component-scoped to .card interiors and is deliberately OFF the scale — reuse only for card padding, never for a generic gap.",
+    "Spacing shorthand is pervasive (e.g. `padding: 8px 14px`, `padding: 0 10px 0 8px`). Any single-side change must expand to longhand and keep the untouched sides byte-identical (skill §4.2).",
+    "Scale boundaries are 4px..48px. A request below 4px or above 48px is outside the dictionary: propose a new step in tokens.css first (skill §4 STEP 3b), do not write a raw px.",
+    "5px is a de-facto value used in ~12 places (badge/chip padding, small gaps) but is deliberately NOT on the scale; treat requests for 5px as nearest-token proposals against --s-1/--s-2.",
+    "Dev overlay is wired only in index.html; agents.html, evals.html, runs.html, settings.html and trace.html have no engine tag, so their regions never appear in a snapshot."
+  ]
+}

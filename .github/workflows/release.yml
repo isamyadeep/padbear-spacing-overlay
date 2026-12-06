@@ -1,0 +1,59 @@
+name: Validate and release
+
+on:
+  push:
+    branches: [main]
+    tags:
+      - 'v*'
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write # Required to create GitHub Releases
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tag matches package.json version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          node -e "
+            const p = require('./padbear-npm/package.json');
+            const tag = process.env.GITHUB_REF_NAME;
+            if (tag !== 'v' + p.version) {
+              console.error('Tag ' + tag + ' does not match padbear-npm/package.json version ' + p.version);
+              process.exit(1);
+            }
+            console.log('tag OK — v' + p.version);
+          "
+
+      - name: Engine build is in sync with index.html
+        run: |
+          node tools/extract-engine.mjs
+          if ! git diff --exit-code -- padbear-npm/padbear-engine.js > /dev/null; then
+            echo "::error::padbear-npm/padbear-engine.js is stale — run 'node tools/extract-engine.mjs' and commit the result"
+            exit 1
+          fi
+          echo "engine in sync"
+
+      - name: npm pack dry-run
+        run: cd padbear-npm && npm pack --dry-run
+
+  release:
+    needs: validate
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build npm tarball
+        run: cd padbear-npm && npm pack
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: padbear-npm/padbear-*.tgz
+          generate_release_notes: true
