@@ -5,10 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Padbear - every gap gets a name</title>
 <meta name="description" content="Padbear paints every padding, margin, gap and corner radius on your page with a tiny ID. Quote the ID - your AI agent swaps in the right token. Never a raw pixel." />
-<link rel="icon" type="image/png" href="assets/padding-favicon.png" />
+<link rel="icon" type="image/webp" href="assets/padding-favicon.webp" />
 <meta property="og:title" content="Padbear - every gap gets a name" />
 <meta property="og:description" content="Quote p_13. Get var(--space-4). The semantic spacing inspector for AI agents." />
-<meta property="og:image" content="assets/padding-hero.png" />
+<meta property="og:image" content="assets/og-image.png" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="assets/og-image.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
@@ -67,7 +70,7 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; overflow-x: hidden; }
 body {
   background: var(--canvas);
   color: var(--ink);
@@ -76,6 +79,7 @@ body {
   font-size: 16px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  font-variant-numeric: slashed-zero;
   overflow-x: hidden;
 }
 ::selection { background: var(--pad); color: #fff; }
@@ -276,7 +280,7 @@ footer :focus-visible, .nav.dark :focus-visible, .install :focus-visible { outli
 .hero-canvas {
   position: relative; border-radius: 7px; overflow: hidden;
   background:
-    linear-gradient(to bottom, rgba(246, 245, 243, 0) 40%, rgba(246, 245, 243, 0.9) 100%),
+    linear-gradient(to bottom, rgba(246, 245, 243, 0) 0%, rgba(246, 245, 243, 0.12) 45%, rgba(246, 245, 243, 0.45) 70%, rgba(246, 245, 243, 0.75) 88%, rgba(246, 245, 243, 0.9) 100%),
     linear-gradient(120deg, #fff7ee 0%, #ffffff 42%, #f4efff 100%);
   padding: clamp(26px, 4vw, 52px) 20px clamp(38px, 5vw, 56px);
   display: grid; place-items: center;
@@ -381,19 +385,35 @@ footer :focus-visible, .nav.dark :focus-visible, .install :focus-visible { outli
 .t .sep { color: var(--stone); }
 @keyframes slide { to { transform: translateX(-50%); } }
 
-/* ---------- panel board ---------- */
 .board { padding: clamp(72px, 9vw, 128px) 0 clamp(56px, 7vw, 96px); }
 .board-head { text-align: center; max-width: 720px; margin: 0 auto clamp(44px, 5vw, 64px); }
-.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
-@media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
-.col-l, .col-r { display: grid; gap: 20px; }
+/* asymmetric 6-col bento: wide/narrow spans, visuals pinned to cell bottoms.
+   DOM order stays Hover, Alt+drag, Never, Tokens, Chat, Lens - `order`
+   re-sequences them visually (and on mobile) into the story order. */
+.bento-how { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
+.bento-how .p-violet { order: 1; grid-column: span 4; }
+.bento-how .p-mint   { order: 2; grid-column: span 2; }
+.bento-how .p-aqua   { order: 3; grid-column: span 2; }
+.bento-how .p-pink   { order: 4; grid-column: span 4; }
+.bento-how .p-canary { order: 5; grid-column: span 3; }
+.bento-how .p-cream  { order: 6; grid-column: span 3; }
+@media (max-width: 980px) {
+  .bento-how { grid-template-columns: 1fr 1fr; }
+  .bento-how .panel { grid-column: span 1; }
+  .bento-how .p-violet, .bento-how .p-pink { grid-column: span 2; }
+}
+@media (max-width: 620px) {
+  .bento-how { grid-template-columns: 1fr; }
+  .bento-how .panel { grid-column: auto; }
+}
 
 .panel {
-  border-radius: var(--r-card); padding: clamp(22px, 2.6vw, 30px);
+  display: flex; flex-direction: column; position: relative;
+  border-radius: 20px; padding: clamp(24px, 2.4vw, 30px);
   min-width: 0; color: var(--ink);
 }
 .panel h3 { font-size: clamp(1.35rem, 1.8vw, 1.5rem); font-weight: 500; letter-spacing: -0.025em; }
-.panel > p { color: rgba(17, 17, 17, 0.68); font-size: 14.5px; line-height: 1.6; margin-top: 9px; }
+.panel > p { color: rgba(17, 17, 17, 0.68); font-size: 14.5px; line-height: 1.6; margin-top: 9px; margin-bottom: 20px; }
 .panel p code, .faq-a-inner code {
   font-family: var(--mono); font-size: 0.86em; background: rgba(255, 255, 255, 0.7);
   border: 1px solid rgba(17, 17, 17, 0.06); border-radius: 4px; padding: 1px 5px; color: var(--ink);
@@ -407,15 +427,15 @@ footer :focus-visible, .nav.dark :focus-visible, .install :focus-visible { outli
 
 .inner {
   background: #fff; border: 1px solid rgba(17, 17, 17, 0.06);
-  border-radius: var(--r-card); padding: 16px; margin-top: 20px;
+  border-radius: 16px; padding: 18px; margin-top: auto;
+  box-shadow: var(--shadow-subtle);
 }
-/* hatched stage: white frame with an inset, ROUNDED stripe field -
-   only on the violet / aqua / canary panels */
 .p-violet .inner, .p-aqua .inner, .p-canary .inner { position: relative; }
 .p-violet .inner > *, .p-aqua .inner > *, .p-canary .inner > * { position: relative; }
 .p-violet .inner::before, .p-aqua .inner::before, .p-canary .inner::before {
-  content: ""; position: absolute; inset: 16px; border-radius: 8px;
-  background: repeating-linear-gradient(45deg, #fff 0 11px, var(--cream) 11px 22px);
+  content: ""; position: absolute; inset: 16px; border-radius: 10px;
+  background-image: radial-gradient(rgba(17, 17, 17, 0.08) 1px, transparent 1.3px);
+  background-size: 14px 14px;
 }
 .p-dark .inner { background: #1a1918; border-color: var(--hair-dark); }
 
@@ -425,7 +445,7 @@ footer :focus-visible, .nav.dark :focus-visible, .install :focus-visible { outli
 .panel .browser .canvas > *:not(.gap-paint) { position: relative; }
 
 /* --- browser mock --- */
-.browser { border: 1px solid var(--hair); border-radius: var(--r-card); background: #fff; overflow: hidden; }
+.browser { border: 1px solid var(--hair); border-radius: var(--r-card); background: #fff; overflow: hidden; box-shadow: var(--shadow-subtle); }
 .browser-bar { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--hair); background: var(--cream); }
 .browser-bar i { width: 7px; height: 7px; border-radius: 50%; background: var(--stone); }
 .browser-bar .url { margin-left: 8px; font-family: var(--mono); font-size: 10px; color: var(--ash); border: 1px solid var(--hair); border-radius: 4px; padding: 2px 8px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: #fff; }
@@ -462,11 +482,126 @@ footer :focus-visible, .nav.dark :focus-visible, .install :focus-visible { outli
 .id-tag.g { background: var(--gapc); color: #1e2c11; }
 .popover {
   background: var(--ink); color: #fff; border-radius: var(--r-card); padding: 11px 14px;
-  font-family: var(--mono); font-size: 11px; line-height: 1.85; display: inline-block; margin-top: 14px;
+  font-family: var(--mono); font-size: 11px; line-height: 1.85; display: inline-block;
+  margin-top: -14px; margin-left: 12px; position: relative; z-index: 2;
+  box-shadow: 0 12px 26px rgba(17, 17, 17, 0.22);
 }
 .popover .pid { color: #c4b5fd; font-weight: 500; }
 .popover .dim { color: rgba(255, 255, 255, 0.5); }
 .popover .ok { color: var(--mint); }
+
+.mini-card {
+  background: #fff; border: 1px solid rgba(17, 17, 17, 0.07); border-radius: 12px;
+  box-shadow: 0 12px 26px rgba(17, 17, 17, 0.10), 0 2px 6px rgba(17, 17, 17, 0.05);
+}
+.ml { display: block; height: 7px; border-radius: 4px; background: rgba(17, 17, 17, 0.10); }
+.ml + .ml { margin-top: 8px; }
+.cursor {
+  position: absolute; width: 21px; height: 21px; z-index: 3; pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(17, 17, 17, 0.3));
+}
+
+.scene-hover { position: relative; }
+.scene-hover .mock-window { border: 1px solid var(--hair); border-radius: 14px; background: #fff; overflow: hidden; box-shadow: var(--shadow-subtle); }
+.mw-navbtn { flex: none; width: 46px; height: 18px; border-radius: 6px; background: var(--pad); margin-left: 10px; display: grid; place-items: center; }
+.mw-navbtn::after { content: ""; width: 24px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.9); }
+.mw-side .mw-logo { display: block; width: 19px; height: 19px; border-radius: 6px; background: var(--pad); margin-bottom: 13px; }
+.canvas .side i.on { background: rgba(165, 128, 187, 0.55); }
+.mw-btns { display: flex; gap: 8px; margin-top: 13px; }
+.mw-btn { width: 54px; height: 19px; border-radius: 6px; border: 1px solid var(--hair-mid); background: #fff; display: grid; place-items: center; }
+.mw-btn::after { content: ""; width: 30px; height: 5px; border-radius: 3px; background: rgba(17, 17, 17, 0.18); }
+.mw-btn.solid { background: var(--pad); border-color: transparent; }
+.mw-btn.solid::after { background: rgba(255, 255, 255, 0.9); }
+.scene-hover .cards .block { height: auto; min-height: 66px; padding: 11px 12px; }
+.mw-avas { display: flex; margin-top: 10px; }
+.mw-avas span { width: 17px; height: 17px; border-radius: 50%; border: 2px solid #fff; margin-left: -5px; }
+.mw-avas span:first-child { margin-left: 0; }
+.mw-chart { display: block; width: 100%; height: 32px; margin-top: 8px; }
+.scene-tokens { position: relative; overflow: visible; padding: 12px 16px 24px 12px; }
+.tk-target { position: relative; width: 82%; padding: 20px 16px 14px; }
+.tk-gapline { display: flex; align-items: center; gap: 9px; margin: 13px 2px 5px; }
+.tk-gapline i { flex: 1; border-top: 2px dashed rgba(165, 128, 187, 0.65); height: 0; }
+.tk-gapline code { font: 500 10px var(--mono); color: #7b4f93; background: rgba(226, 221, 253, 0.6); border-radius: 5px; padding: 2px 7px; }
+.tk-picker { position: relative; width: 82%; margin: -16px 0 0 auto; padding: 12px 14px; transform: rotate(-1deg); }
+.tk-pick-head { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 500; color: var(--ink); padding-bottom: 9px; border-bottom: 1px solid var(--hair); margin-bottom: 8px; }
+.tk-pick-head code { font: 500 9.5px var(--mono); color: var(--ash); background: var(--cream); border-radius: 99px; padding: 3px 8px; }
+.tk-row { display: flex; align-items: center; gap: 10px; padding: 6px 7px; border-radius: 8px; }
+.tk-row code { font: 500 10.5px var(--mono); color: var(--ink); width: 78px; flex: none; }
+@media (max-width: 620px) {
+  .tk-row { gap: 7px; padding: 6px 5px; }
+  .tk-row code { width: 63px; font-size: 9px; }
+  .tk-row em { font-size: 9px; }
+  .tk-picker { width: 88%; padding: 11px 10px; }
+}
+.tk-row .tk-bar { height: 9px; border-radius: 5px; background: rgba(17, 17, 17, 0.14); }
+.tk-row em { font: 400 10px var(--mono); font-style: normal; color: var(--ash); margin-left: auto; }
+.tk-row.sel { background: rgba(183, 239, 178, 0.4); }
+.tk-row.sel .tk-bar { background: var(--pad); }
+.tk-row.sel em { color: #35701f; font-weight: 500; }
+.tk-row .tk-check { color: #35701f; font-size: 11px; font-weight: 500; }
+.scene-scope { position: relative; padding: 6px 2px 14px; }
+.sc-bar { height: 26px; border-radius: 8px; background: #fff; border: 1px solid var(--hair); opacity: 0.45; display: flex; align-items: center; gap: 8px; padding: 0 12px; }
+.sc-bar i { width: 30%; height: 6px; border-radius: 3px; background: rgba(17, 17, 17, 0.12); }
+.sc-bar b { width: 13px; height: 13px; border-radius: 4px; background: rgba(165, 128, 187, 0.5); margin-left: auto; }
+.sc-row { display: flex; gap: 12px; margin-top: 14px; position: relative; }
+.sc-cell { flex: 1; min-height: 104px; padding: 13px 12px; opacity: 0.42; }
+.sc-cell.sel { opacity: 1; position: relative; z-index: 2; transform: translateY(-5px); }
+.sc-btn { position: relative; width: 46px; height: 17px; border-radius: 6px; background: var(--pad); margin-top: 12px; }
+.sc-btn::after {
+  content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 24px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.9);
+}
+.sc-box { position: absolute; inset: -10px; z-index: 3; border: 2px dashed var(--pad); border-radius: 12px; pointer-events: none; }
+.sc-box i { position: absolute; width: 9px; height: 9px; border-radius: 3px; background: #fff; border: 2px solid var(--pad); }
+.sc-box i:nth-child(1) { top: -6px; left: -6px; } .sc-box i:nth-child(2) { top: -6px; right: -6px; }
+.sc-box i:nth-child(3) { bottom: -6px; left: -6px; } .sc-box i:nth-child(4) { bottom: -6px; right: -6px; }
+.sc-size {
+  position: absolute; left: 50%; bottom: -11px; transform: translateX(-50%); z-index: 4;
+  background: var(--ink); color: #fff; font: 500 9.5px var(--mono); padding: 4px 9px;
+  border-radius: var(--r-pill); white-space: nowrap;
+}
+.scene-lens { display: flex; align-items: center; gap: 14px; }
+.lens-mini { position: relative; flex: 0 0 36%; padding: 13px 12px; }
+.lm-btn { display: block; width: 30px; height: 13px; border-radius: 5px; background: var(--pad); margin-bottom: 10px; }
+.lens-arrow { flex: none; text-align: center; color: var(--ash); font-size: 15px; }
+.lens-arrow span { display: block; font: 500 9.5px var(--mono); background: var(--ink); color: #fff; border-radius: 99px; padding: 3px 8px; margin-top: 5px; }
+.lens-big { position: relative; flex: 1; min-width: 0; padding: 16px; }
+.lens-big .lb-btn {
+  position: relative; height: 52px; border-radius: 14px; background: #fff;
+  border: 1px solid var(--hair-mid); box-shadow: var(--shadow-subtle);
+  display: grid; place-items: center; overflow: hidden;
+}
+.lb-btn .ml { width: 52%; margin: 0; }
+.lb-corner {
+  position: absolute; right: 0; bottom: 0; width: 44px; height: 26px;
+  border-radius: 12px 0 13px 0;
+  background: repeating-linear-gradient(45deg, #fff 0 6px, var(--rad) 6px 12px);
+  box-shadow: inset 0 0 0 1px rgba(138, 122, 18, 0.35);
+}
+.lens-big .id-tag { top: -8px; right: 12px; }
+.scene-never { position: relative; margin-top: auto; padding-top: 8px; }
+.nv-app { position: relative; width: 74%; padding: 13px 14px; }
+.nv-app .nv-app-bar { display: flex; gap: 5px; margin-bottom: 11px; }
+.nv-app-bar i { width: 7px; height: 7px; border-radius: 50%; background: var(--stone); }
+.nv-app-bar i:first-child { background: var(--pad); }
+.nv-app .sc-btn { margin-top: 11px; }
+.nv-sheet {
+  position: absolute; top: -4px; right: 0; width: 60%; padding: 13px 14px;
+  background: rgba(255, 255, 255, 0.85); border: 1.5px dashed rgba(165, 128, 187, 0.65);
+  transform: rotate(1.2deg);
+}
+.nv-sheet .ml { background: rgba(17, 17, 17, 0.07); }
+.chat-file {
+  display: flex; align-items: center; gap: 11px; width: fit-content; max-width: 100%;
+  margin: 16px 0 0 auto; padding: 10px 14px 10px 11px; transform: rotate(1deg);
+}
+.cf-icon { flex: none; width: 25px; height: 30px; border-radius: 5px; background: var(--pad); }
+.chat-file b { display: block; font: 500 11px var(--mono); color: var(--ink); }
+.chat-file code { display: block; font: 400 9.5px var(--mono); color: var(--ash); margin-top: 2px; }
+.cf-check {
+  flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--mint);
+  color: #1e2c11; font-size: 11px; font-weight: 500; display: grid; place-items: center; margin-left: 2px;
+}
 
 /* --- chat mock --- */
 .note { display: flex; gap: 12px; align-items: flex-start; }
@@ -535,6 +670,27 @@ footer :focus-visible, .nav.dark :focus-visible, .install :focus-visible { outli
 }
 
 
+.nt-visual { margin-top: auto; }
+.nt-box {
+  position: relative; height: 96px; border-radius: 12px;
+  border: 1.5px dashed rgba(17, 17, 17, 0.28); background: rgba(255, 255, 255, 0.5);
+  display: grid; place-items: center;
+}
+.nt-box i {
+  display: block; width: 46%; height: 46px; background: #fff;
+  border: 1px solid var(--hair-mid); border-radius: 8px; box-shadow: var(--shadow-subtle);
+}
+.nt-box .nt-inner {
+  position: absolute; top: -10px; left: 12px; font: 500 9.5px var(--mono); line-height: 1;
+  padding: 4px 7px; border-radius: 4px; background: var(--pad); color: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+.nt-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.nt-chips code {
+  font: 500 10.5px var(--mono); color: var(--ink); background: #fff;
+  border: 1px solid var(--hair); border-radius: var(--r-pill); padding: 6px 11px;
+}
+
 /* --- marquee --- */
 .marquee-visual {
   position: relative; height: 176px; overflow: hidden; border-radius: 8px;
@@ -581,26 +737,107 @@ footer :focus-visible, .nav.dark :focus-visible, .install :focus-visible { outli
 .nv-head { text-align: center; max-width: 780px; margin: 0 auto clamp(30px, 4vw, 44px); }
 .nv-head .eyebrow { display: inline-flex; }
 .nv-head .h2 { margin-top: clamp(16px, 2vw, 24px); }
-.nv-visual {
-  max-width: 720px; margin: 0 auto; border-radius: var(--r-card);
-  padding: clamp(22px, 2.6vw, 30px); display: grid; gap: 16px;
+.nv-bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; align-items: stretch; }
+.nv-main {
+  grid-column: span 4; border-radius: 20px; min-width: 0;
+  padding: clamp(14px, 1.8vw, 20px); background: oklch(0.935 0.028 293);
+  box-shadow: var(--shadow-subtle);
 }
+.nv-rail { grid-column: span 2; display: grid; gap: 18px; min-width: 0; }
+.nv-card {
+  background: #fff; border: 1px solid var(--hair); border-radius: 20px;
+  padding: clamp(20px, 2.2vw, 26px); box-shadow: var(--shadow-subtle);
+  display: flex; flex-direction: column;
+}
+.nv-card h3 { font-size: 1.15rem; font-weight: 500; letter-spacing: -0.02em; margin-top: 16px; }
+.nv-card p { color: var(--ash); font-size: 13.5px; line-height: 1.6; margin-top: 7px; }
+.nv-card p code { font-family: var(--mono); font-size: 0.88em; background: var(--cream); border: 1px solid var(--hair); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+.nv-thumbs { position: relative; display: flex; gap: 9px; }
+.nv-thumbs span {
+  flex: 1; height: 52px; border-radius: 9px; background: var(--cream);
+  border: 1.5px dashed rgba(17, 17, 17, 0.22);
+}
+.nv-thumbs i {
+  position: absolute; top: -8px; right: -6px; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--orange); color: #fff; font: 500 11px var(--mono); font-style: normal;
+  display: grid; place-items: center; box-shadow: 0 4px 10px rgba(232, 64, 13, 0.35);
+}
+.nv-trace { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: auto; }
+.nv-trace code {
+  font: 500 10.5px var(--mono); color: var(--ink); background: var(--cream);
+  border: 1px solid var(--hair); border-radius: 7px; padding: 6px 9px;
+}
+.nv-trace code.tok { background: rgba(183, 239, 178, 0.55); border-color: rgba(53, 112, 31, 0.25); }
+.nv-trace i { font-style: normal; color: var(--stone); font-size: 12px; }
+.nv-card .nv-trace { margin-top: 16px; }
+@media (max-width: 980px) {
+  .nv-bento { grid-template-columns: 1fr; }
+  .nv-main, .nv-rail { grid-column: auto; }
+  .nv-rail { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 680px) { .nv-rail { grid-template-columns: 1fr; } }
 .nv-chat { display: grid; gap: 11px; padding: 18px 16px 20px; }
 .nv-chat > * { opacity: 0; transform: translateY(6px); transition: opacity 0.45s ease, transform 0.45s ease; }
-.nv-visual.in .nv-chat > * { opacity: 1; transform: none; }
+.nv-main.in .nv-chat > * { opacity: 1; transform: none; }
 .nv-chat > *:nth-child(1) { transition-delay: 0.15s; }
 .nv-chat > *:nth-child(2) { transition-delay: 0.45s; }
 .nv-chat > *:nth-child(3) { transition-delay: 1.15s; }
-.nv-chat > *:nth-child(4) { transition-delay: 1.85s; }
-.nv-chat > *:nth-child(5) { transition-delay: 2.55s; }
-.nv-chat > *:nth-child(6) { transition-delay: 3.25s; }
-.nv-chat > *:nth-child(7) { transition-delay: 3.95s; }
+.nv-chat > *:nth-child(4) { transition-delay: 1.7s; }
+.nv-chat > *:nth-child(5) { transition-delay: 2.1s; }
+.nv-chat > *:nth-child(6) { transition-delay: 2.8s; }
+.nv-chat > *:nth-child(7) { transition-delay: 3.5s; }
+.nv-chat > *:nth-child(8) { transition-delay: 4.2s; }
 .nv-msg { max-width: 78%; padding: 8px 13px; border-radius: 11px; font-size: 12.5px; line-height: 1.5; color: var(--ink); }
 .nv-msg.you { justify-self: end; background: #eceae6; }
 .nv-msg.them { justify-self: start; background: #fff; border: 1px solid var(--hair); }
 .nv-msg.mono { font: 500 11.5px var(--mono); }
 .nv-msg .ok { color: #4f7028; font-weight: 500; }
 .nv-msg .dim { color: var(--stone); }
+.nv-msg.them.fail { background: #fdf1ef; border-color: rgba(232, 64, 13, 0.18); }
+.nv-msg.them.win { background: rgba(183, 239, 178, 0.28); border-color: rgba(53, 112, 31, 0.22); }
+.nv-div { display: flex; align-items: center; gap: 12px; padding: 4px 2px; }
+.nv-div::before, .nv-div::after { content: ""; flex: 1; height: 1px; background: var(--hair-mid); }
+.nv-div span {
+  font: 500 9.5px var(--mono); letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink); background: var(--mint); border-radius: var(--r-pill); padding: 4px 10px;
+  white-space: nowrap;
+}
+.nv-imgs span { position: relative; display: block; overflow: hidden; background: #fff; }
+.nv-imgs i { display: block; }
+.nv-imgs .sb { height: 7px; border-radius: 2px; background: rgba(17, 17, 17, 0.16); margin: 5px 6px 0; }
+.nv-imgs .sl { height: 4px; border-radius: 2px; background: rgba(17, 17, 17, 0.10); margin: 5px 6px 0; }
+.nv-imgs .sl.w50 { width: 50%; } .nv-imgs .sl.w70 { width: 70%; } .nv-imgs .sl.w82 { width: 82%; }
+.nv-imgs .sbtn { display: block; width: 34%; height: 8px; border-radius: 3px; background: var(--pad); opacity: 0.55; margin: 6px; }
+.nv-imgs em {
+  position: absolute; left: 5px; bottom: 5px; font: 500 8px var(--mono); font-style: normal;
+  color: var(--ash); background: rgba(255, 255, 255, 0.88); border-radius: 4px; padding: 2px 5px;
+}
+.nv-win-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 9px; }
+.nv-win-chips code {
+  font: 500 10px var(--mono); color: var(--ink); background: #fff;
+  border: 1px solid var(--hair); border-radius: 6px; padding: 4px 7px;
+}
+.nv-win-chips code.tok { background: rgba(183, 239, 178, 0.6); border-color: rgba(53, 112, 31, 0.25); }
+.nv-win-chips i { font-style: normal; color: var(--stone); font-size: 11px; }
+.nv-file {
+  display: flex; align-items: center; gap: 10px; background: var(--cream);
+  border: 1px solid var(--hair); border-radius: 12px; padding: 10px 12px;
+}
+.nf-icon { flex: none; width: 24px; height: 28px; border-radius: 5px; background: var(--pad); }
+.nv-file b { display: block; font: 500 11px var(--mono); color: var(--ink); }
+.nv-file code { display: block; font: 400 9.5px var(--mono); color: var(--ash); margin-top: 2px; }
+.nv-file mark { background: rgba(183, 239, 178, 0.75); border-radius: 3px; padding: 0 3px; color: var(--ink); }
+.nf-no { margin-left: auto; font: 500 10px var(--mono); color: var(--stone); }
+.nv-caps { padding: 4px 14px; }
+.nv-cap {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 9px 0; border-bottom: 1px solid var(--hair);
+  font: 400 11px var(--mono); color: var(--ash);
+}
+.nv-cap:last-child { border-bottom: 0; }
+.nv-cap b { font-weight: 500; color: #a8310a; background: rgba(232, 64, 13, 0.08); border-radius: 99px; padding: 3px 9px; white-space: nowrap; }
+.nv-cap.yes span { color: var(--ink); font-weight: 500; }
+.nv-cap.yes b { color: #35701f; background: rgba(183, 239, 178, 0.5); }
 .nv-imgs { display: flex; gap: 10px; justify-content: flex-end; }
 .nv-imgs span { width: clamp(52px, 19vw, 96px); height: clamp(42px, 13vw, 66px); border-radius: 8px; background: var(--cream); border: 1px solid var(--hair); }
 @media (max-width: 560px) {
@@ -659,15 +896,43 @@ footer :focus-visible, .nav.dark :focus-visible, .install :focus-visible { outli
 
 /* ---------- cast ---------- */
 .cast { background: var(--canvas); padding: clamp(72px, 9vw, 120px) 0; }
-.fact-grid { margin: clamp(36px, 4vw, 56px) 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-@media (max-width: 1150px) { .fact-grid { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 620px) { .fact-grid { grid-template-columns: 1fr; } }
-.fact { border-radius: 14px; padding: 10px 12px 20px; }
-.fact-visual { position: relative; height: 150px; border-radius: 10px; margin-bottom: 16px; display: grid; place-items: center; overflow: hidden; background: #fff; }
+.fact-grid { margin: clamp(36px, 4vw, 56px) 0 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
+.fact-grid .f-span2 { grid-column: span 2; }
+.fact-grid .f-span4 { grid-column: span 4; }
+.fact-grid .f-wide { grid-column: span 6; }
+@media (max-width: 980px) {
+  .fact-grid { grid-template-columns: 1fr 1fr; }
+  .fact-grid .f-span2 { grid-column: span 1; }
+  .fact-grid .f-span4, .fact-grid .f-wide { grid-column: span 2; }
+}
+@media (max-width: 620px) {
+  .fact-grid { grid-template-columns: 1fr; }
+  .fact-grid .f-span2, .fact-grid .f-span4, .fact-grid .f-wide { grid-column: auto; }
+}
+.fact {
+  background: #fff; border: 1px solid var(--hair); border-radius: 20px;
+  padding: 12px 12px 20px; box-shadow: var(--shadow-subtle);
+  display: flex; flex-direction: column; min-width: 0;
+}
+.fact-visual { position: relative; height: 200px; flex: none; border-radius: 14px; margin-bottom: 18px; display: grid; place-items: center; overflow: hidden; background: #fff; }
 .fact-visual > *:not(.fv-ghost-file) { position: relative; }
 .fact-visual::before {
-  content: ""; position: absolute; inset: 10px; border-radius: 6px;
-  background: repeating-linear-gradient(45deg, #fff 0 11px, var(--cream) 11px 22px);
+  content: ""; position: absolute; inset: 10px; border-radius: 8px;
+  background-image: radial-gradient(rgba(17, 17, 17, 0.07) 1px, transparent 1.3px);
+  background-size: 14px 14px;
+}
+.fact--wide { flex-direction: row; align-items: center; gap: clamp(18px, 3vw, 36px); padding: 14px 14px 14px 22px; }
+.fact--wide .fact-visual { order: 2; flex: 1 1 46%; height: 176px; margin-bottom: 0; }
+.fact--wide .fact-text { flex: 1 1 54%; }
+.fact-text { display: block; min-width: 0; }
+.fact-cmd {
+  display: inline-block; margin-top: 14px; font: 500 11px var(--mono); color: var(--ink);
+  background: #131211; color: #fff; border-radius: 8px; padding: 8px 12px;
+}
+.fact-cmd .p { color: #ffb08a; }
+@media (max-width: 620px) {
+  .fact--wide { flex-direction: column; align-items: stretch; padding: 12px 12px 20px; }
+  .fact--wide .fact-visual { order: 0; flex: none; height: 164px; margin-bottom: 18px; }
 }
 .fact-chip { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px;
   background: #fff; border-radius: 10px; padding: 9px 13px; font: 500 11px var(--mono); color: var(--ink);
@@ -681,33 +946,68 @@ footer :focus-visible, .nav.dark :focus-visible, .install :focus-visible { outli
 .fv-pink   { background: oklch(0.945 0.032 340); }
 /* facts v2 - richer card visuals */
 .fv-file, .fv-chipcol, .fv-zeros, .fv-toks, .fv-undo { position: relative; z-index: 1; }
-.fv-ghost-file { position: absolute; left: 18%; right: 18%; height: 26px; background: rgba(255, 255, 255, 0.55); border-radius: 8px; }
-.fv-file { display: inline-flex; align-items: center; gap: 9px; background: #fff; border-radius: 10px; padding: 11px 14px; font: 500 12px var(--mono); color: var(--ink); box-shadow: 0 4px 12px rgba(17, 17, 17, 0.09); }
-.fv-file i { width: 13px; height: 16px; border-radius: 3px; background: linear-gradient(180deg, #cbb7d8, #b39cc7); }
-.fv-file b { font-size: 10px; font-weight: 500; color: var(--ash); background: var(--cream); border-radius: 99px; padding: 2px 8px; }
-.fv-chipcol { display: grid; gap: 9px; justify-items: center; }
-.fv-tabs { display: inline-flex; background: #fff; border-radius: 99px; padding: 4px; box-shadow: 0 4px 12px rgba(17, 17, 17, 0.09); font: 500 11px var(--mono);; }
-.fv-tabs span { padding: 6px 13px; border-radius: 99px; color: var(--ash); }
-.fv-tabs .on { background: var(--ink); color: #fff; }
-.fv-code { display: block; background: rgba(255, 255, 255, 0.75); border: 1px solid rgba(255, 255, 255, 0.9); border-radius: 8px; padding: 8px 12px; font: 500 10.5px var(--mono); color: var(--ash); white-space: nowrap; }
-.fv-zeros { display: flex; gap: 8px; }
-.fv-zeros span { display: inline-flex; align-items: center; gap: 7px; background: #fff; border-radius: 99px; padding: 8px 11px; font: 500 10.5px var(--mono); color: var(--ink); box-shadow: 0 4px 12px rgba(17, 17, 17, 0.09); }
-.fv-zeros b { width: 17px; height: 17px; border: 1.5px dashed var(--ash); border-radius: 50%; display: grid; place-items: center; color: var(--ash); font-size: 9px; font-weight: 500; }
-.fv-toks { display: flex; align-items: center; }
-.fv-toks b { font: 500 11px var(--mono); background: #fff; color: var(--ink); border-radius: 9px; padding: 9px 12px; box-shadow: 0 4px 12px rgba(17, 17, 17, 0.09); }
-.fv-toks b:nth-child(1) { transform: rotate(-7deg) translate(10px, 7px); }
-.fv-toks b:nth-child(2) { transform: translateY(-5px); z-index: 1; }
-.fv-toks b:nth-child(3) { transform: rotate(6deg) translate(-10px, 8px); }
-.fv-dom { display: grid; grid-template-columns: repeat(3, max-content); gap: 9px; justify-content: center; }
-.fv-dom b { font: 500 10px var(--mono); background: #fff; color: var(--ink); border-radius: 8px; padding: 9px 13px; box-shadow: 0 4px 12px rgba(17, 17, 17, 0.09); text-align: center; }
-.fv-undo { display: inline-flex; align-items: center; gap: 10px; }
-.fv-undo b { font: 500 11px var(--mono); background: #fff; color: var(--ink); border-radius: 9px; padding: 10px 12px; box-shadow: 0 4px 12px rgba(17, 17, 17, 0.09); }
-.fv-undo i { font-style: normal; color: var(--ash); font-size: 13px; }
-.fv-undo s { width: 62px; height: 33px; border: 2px dashed rgba(17, 17, 17, 0.3); border-radius: 9px; background: rgba(255, 255, 255, 0.35); }
-/* details visuals: never spill out of their card, whatever the column width */
 .fact-visual > * { max-width: 100%; }
-.fv-zeros { flex-wrap: wrap; justify-content: center; }
-.fv-code { white-space: normal; text-align: center; }
+.fv-stack { position: relative; width: min(80%, 262px); height: 88px; }
+.fv-sheet { position: absolute; inset: 0; background: rgba(255, 255, 255, 0.6); border: 1px solid var(--hair); border-radius: 12px; }
+.fv-sheet.back1 { transform: rotate(-3.5deg) translate(-7px, 3px); }
+.fv-sheet.back2 { transform: rotate(2.5deg) translate(8px, -2px); background: rgba(255, 255, 255, 0.8); }
+.fv-filecard { position: relative; display: flex; align-items: center; gap: 11px; height: 100%; padding: 13px 15px; }
+.fv-js {
+  flex: none; width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center;
+  background: #8f6aa8; color: #fff; font: 500 11px var(--mono);
+}
+.fv-meta { display: grid; gap: 6px; min-width: 0; }
+.fv-meta b { font: 500 11.5px var(--mono); color: var(--ink); white-space: nowrap; }
+.fv-meta i { display: block; width: 104px; height: 6px; border-radius: 3px; background: rgba(17, 17, 17, 0.10); }
+.fv-meta i.short { width: 62px; }
+.fv-size { flex: none; margin-left: auto; font: 500 10px var(--mono); color: var(--ash); background: var(--cream); border-radius: 99px; padding: 4px 9px; }
+.fv-editor { width: min(90%, 440px); overflow: hidden; text-align: left; }
+.fv-ed-bar { display: flex; align-items: center; gap: 6px; padding: 9px 12px; background: var(--cream); border-bottom: 1px solid var(--hair); }
+.fv-ed-bar > i { width: 7px; height: 7px; border-radius: 50%; background: var(--stone); flex: none; }
+.fv-ed-file { font: 500 10.5px var(--mono); color: var(--ash); margin-left: 5px; }
+.fv-tabs { margin-left: auto; display: inline-flex; background: #fff; border-radius: 99px; padding: 3px; box-shadow: 0 2px 8px rgba(17, 17, 17, 0.08); font: 500 10px var(--mono); }
+.fv-tabs span { padding: 4px 11px; border-radius: 99px; color: var(--ash); }
+.fv-tabs .on { background: var(--ink); color: #fff; }
+.fv-ed-lines { display: grid; gap: 6px; padding: 11px 12px; }
+.fv-ed-lines code { font: 400 10.5px var(--mono); color: var(--ash); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fv-ed-lines code em { font-style: normal; color: var(--stone); }
+.fv-ed-lines code.hit { background: rgba(183, 239, 178, 0.45); color: var(--ink); font-weight: 500; border-radius: 6px; padding: 4px 8px; margin: 0 -4px; }
+.fv-panel { width: min(86%, 300px); padding: 13px 15px 9px; text-align: left; }
+.fv-panel-head { display: flex; align-items: center; justify-content: space-between; }
+.fv-panel-head b { font: 500 11px var(--mono); color: var(--ink); }
+.fv-shield { font: 500 9.5px var(--mono); color: #35701f; background: rgba(183, 239, 178, 0.5); border-radius: 99px; padding: 3px 9px; }
+.fv-prow { display: flex; align-items: center; gap: 9px; padding: 7px 0; border-top: 1px solid var(--hair); margin-top: 7px; font: 400 11px var(--mono); color: var(--ash); }
+.fv-prow i { width: 7px; height: 7px; border-radius: 50%; background: var(--stone); flex: none; }
+.fv-prow b { margin-left: auto; font-weight: 500; color: var(--ink); background: var(--cream); border-radius: 6px; padding: 2px 9px; min-width: 28px; text-align: center; }
+.fv-scale { width: min(88%, 320px); display: grid; gap: 8px; }
+.fv-srow { display: flex; align-items: center; gap: 10px; }
+.fv-srow code { font: 500 10.5px var(--mono); color: #45433f; width: 84px; flex: none; text-align: right; }
+.fv-srow i { display: block; height: 10px; border-radius: 5px; background: rgba(17, 17, 17, 0.22); }
+.fv-srow em { font: 500 10.5px var(--mono); font-style: normal; color: #45433f; }
+.fv-srow.on code { font-weight: 600; color: var(--ink); background: rgba(183, 239, 178, 0.65); border-radius: 5px; padding: 2px 6px; margin-right: -6px; }
+.fv-srow.on i { background: var(--pad); height: 14px; }
+.fv-srow.on em { color: #5b3a70; font-weight: 600; }
+.fv-tabscene { width: min(88%, 300px); overflow: hidden; text-align: left; }
+.fv-tabrow { display: flex; gap: 4px; padding: 8px 10px 0; background: var(--cream); border-bottom: 1px solid var(--hair); }
+.fv-tabrow span { font: 500 10px var(--mono); color: var(--ash); padding: 6px 10px; border-radius: 8px 8px 0 0; white-space: nowrap; }
+.fv-tabrow span.on { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px var(--hair); border-bottom-color: #fff; }
+.fv-tabbody { display: grid; gap: 7px; padding: 12px 14px 4px; }
+.fv-tabbody .ml { height: 6px; }
+.fv-tabchips { display: flex; gap: 6px; padding: 9px 14px 13px; }
+.fv-tabchips b { font: 500 9.5px var(--mono); color: var(--ash); background: var(--cream); border-radius: 99px; padding: 4px 9px; }
+.fv-rev { display: flex; align-items: center; gap: 16px; width: min(94%, 450px); }
+.fv-rev-card { position: relative; flex: 1; min-width: 0; padding: 13px 15px; text-align: left; }
+.fv-rev-card b { display: block; font: 500 11px var(--mono); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fv-rev-card code { display: block; font: 400 9.5px var(--mono); color: var(--ash); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fv-rev-card i {
+  position: absolute; top: -8px; right: -8px; width: 21px; height: 21px; border-radius: 50%;
+  font-style: normal; font-size: 10px; font-weight: 500; display: grid; place-items: center;
+  background: var(--orange); color: #fff; box-shadow: 0 4px 10px rgba(232, 64, 13, 0.3);
+}
+.fv-rev-card.keep i { background: var(--mint); color: #1e2c11; box-shadow: 0 4px 10px rgba(53, 112, 31, 0.22); }
+.fv-rev-card.gone { opacity: 0.55; }
+.fv-rev-card.gone b { text-decoration: line-through; text-decoration-color: rgba(232, 64, 13, 0.6); }
+.fv-rev-arrow { flex: none; font: 400 12px var(--mono); color: var(--stone); }
 .fact .name { display: block; font-size: 16px; font-weight: 500; color: var(--ink); padding: 0 6px; }
 .fact .line { display: block; font-size: 13.5px; color: var(--ash); margin-top: 7px; padding: 0 6px; line-height: 1.55; }
 
@@ -773,7 +1073,7 @@ footer { background: var(--charcoal); color: #fff; padding: clamp(56px, 7vw, 88p
   <div class="wrap nav-inner">
     <a class="logo" href="#top" aria-label="Padbear home">
       <span class="logo-badge">
-        <img src="assets/padding-favicon.png" alt="" />
+        <img src="assets/padding-favicon.webp" alt="" width="30" height="30" />
         <span class="logo-word">padbear</span>
       </span>
     </a>
@@ -874,37 +1174,43 @@ footer { background: var(--charcoal); color: #fff; padding: clamp(56px, 7vw, 88p
       <p class="lede reveal d1">Unambiguous layout coordinates for your AI agent. Hover, or Alt+drag a scope.</p>
     </div>
 
-    <div class="cols">
-      <!-- left column -->
-      <div class="col-l">
+    <div class="bento-how">
 <div class="panel p-violet reveal">
           <h3>Hover to inspect</h3>
           <p>The page stays clean until you hover - then spacing bands, clickable ID badges and edge guides appear.</p>
           <div class="inner">
-            <div class="browser">
+           <div class="scene-hover">
+            <div class="mock-window">
               <div class="browser-bar"><i></i><i></i><i></i><span class="url">localhost:3000 - your app, tagged</span></div>
               <div class="canvas">
                 <div class="block nav-row paint-pt" style="display: flex;">
                   <span class="id-tag p" style="top:-9px; left:8px">p_1</span>
                   <span class="dot"></span>
                   <span class="bars"><i></i><i></i></span>
+                  <span class="mw-navbtn"></span>
                 </div>
                 <div class="main-row">
-                  <div class="block side"><i></i><i></i><i></i><i></i><i></i></div>
-                  <span class="gap-paint" style="left:23%"><span class="id-tag g" style="top:6px; left:-27px">g_1</span></span>
+                  <div class="block side"><span class="mw-logo"></span><i class="on"></i><i></i><i></i><i></i></div>
                   <div class="content">
                     <div class="block pt-mb">
                       <span class="id-tag p" style="top:-9px; left:8px">p_13</span>
                       <span class="id-tag m" style="bottom:-9px; right:8px">m_18</span>
                       <div class="lines"><i></i><i></i><i></i></div>
+                      <div class="mw-btns"><span class="mw-btn solid"></span><span class="mw-btn"></span></div>
                     </div>
                     <div class="cards">
-                      <span class="gap-paint" style="left:31%; top:0"></span>
-                      <span class="gap-paint" style="left:65%; top:0"><span class="id-tag g" style="top:-9px; left:-5px">g_3</span></span>
-                      <div class="block"></div>
-                      <div class="block"></div>
-                      <div class="block"></div>
-                      <span class="id-tag g" style="top:-9px; left:31%">g_2</span>
+                      <div class="block">
+                        <span class="ml" style="width:72%"></span><span class="ml" style="width:48%"></span>
+                        <span class="mw-avas"><span style="background:#e2ddfd"></span><span style="background:#b7efb2"></span><span style="background:#ffd7f0"></span></span>
+                      </div>
+                      <div class="block">
+                        <span class="ml" style="width:56%"></span>
+                        <svg class="mw-chart" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,26 22,18 44,21 66,10 84,13 100,5" fill="none" stroke="#a580bb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="66" cy="10" r="3.4" fill="#fff" stroke="#a580bb" stroke-width="2"/></svg>
+                      </div>
+                      <div class="block" style="position:relative">
+                        <span class="id-tag g" style="top:-9px; left:10px">g_2</span>
+                        <span class="ml" style="width:64%"></span><span class="ml" style="width:84%"></span><span class="ml" style="width:40%"></span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -914,34 +1220,70 @@ footer { background: var(--charcoal); color: #fff; padding: clamp(56px, 7vw, 88p
               <span class="pid">p_13</span> <span class="dim">· padding-top · 16px</span><br />
               → <span class="ok">var(--space-4)</span> <span class="dim">exact token match</span>
             </div>
+            <svg class="cursor" style="top:92px; right:12%" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2 L20 12 L11.5 13 L14.5 22 L10.8 23.4 L7.8 14.6 L4 18.5 Z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+           </div>
           </div>
         </div>
 <div class="panel p-aqua reveal">
           <h3>Alt+drag to scope</h3>
           <p>Drag a box - only what's inside gets inspected, with live W × H chips. Esc clears it.</p>
           <div class="inner">
-            <div class="marquee-visual">
-              <div class="marquee-box">
-                <div class="mq-card c1"><i class="mq-band mq-band-p"></i><span class="id-tag p" style="top:-9px; left:8px">p_20</span></div>
-                <div class="mq-card c2"><i class="mq-band mq-band-m"></i><span class="id-tag m" style="bottom:-9px; right:8px">m_7</span></div>
-                <span class="mq-size">240 × 168</span>
+            <div class="scene-scope">
+              <div class="sc-bar"><i></i><b></b></div>
+              <div class="sc-row">
+                <div class="sc-cell mini-card">
+                  <span class="ml" style="width:70%"></span><span class="ml" style="width:46%"></span><span class="ml" style="width:60%"></span>
+                </div>
+                <div class="sc-cell sel mini-card" id="scSel">
+                  <span class="id-tag p" style="top:-9px; left:10px">p_20</span>
+                  <span class="ml" style="width:64%"></span><span class="ml" style="width:82%"></span>
+                  <span class="sc-btn"></span>
+                  <div class="sc-box"><i></i><i></i><i></i><i></i><span class="sc-size">240 × 168</span></div>
+                </div>
+                <div class="sc-cell mini-card">
+                  <span class="ml" style="width:56%"></span><span class="ml" style="width:74%"></span><span class="ml" style="width:44%"></span>
+                </div>
               </div>
+              <svg class="cursor" style="right:6%; bottom:30px" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2 L20 12 L11.5 13 L14.5 22 L10.8 23.4 L7.8 14.6 L4 18.5 Z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
             </div>
           </div>
         </div>
 <div class="panel p-cream reveal">
           <h3>Never touches your layout</h3>
           <p>One overlay layer, pointer-events off. Your app doesn't move a millimeter.</p>
+          <div class="nt-visual scene-never">
+            <div class="nv-app mini-card">
+              <span class="nv-app-bar"><i></i><i></i><i></i></span>
+              <span class="ml" style="width:66%"></span><span class="ml" style="width:44%"></span>
+              <span class="sc-btn"></span>
+            </div>
+            <div class="nv-sheet mini-card">
+              <span class="id-tag p" style="top:-10px; left:12px">p_13</span>
+              <span class="ml" style="width:58%"></span><span class="ml" style="width:78%"></span><span class="ml" style="width:36%"></span>
+            </div>
+            <svg class="cursor" style="top:44px; right:16%" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2 L20 12 L11.5 13 L14.5 22 L10.8 23.4 L7.8 14.6 L4 18.5 Z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="nt-chips"><code>pointer-events: none</code><code>1 overlay layer</code><code>0 px moved</code></div>
         </div>
-      </div>
-
-      <!-- right column -->
-      <div class="col-r">
 <div class="panel p-mint reveal">
           <h3>Tokens, not vibes</h3>
           <p>Values reconcile against your token dictionary - Tailwind, CSS vars, Sass, Dart. Never a raw pixel when a token exists.</p>
           <div class="inner">
-            <div class="diff"><span class="cm">// one command, one edit</span><span class="row-del">- padding-top: 17px;      /* raw px */</span><span class="row-add">+ padding-top: var(--space-4);</span></div>
+            <div class="scene-tokens">
+              <div class="tk-target mini-card">
+                <span class="id-tag p" style="top:-9px; left:10px">p_13</span>
+                <span class="ml" style="width:46%"></span><span class="ml" style="width:72%"></span>
+                <span class="tk-gapline"><i></i><code>16px</code></span>
+                <span class="ml" style="width:60%"></span>
+              </div>
+              <div class="tk-picker mini-card">
+                <div class="tk-pick-head"><span>Design tokens</span><code>space</code></div>
+                <div class="tk-row"><code>--space-2</code><span class="tk-bar" style="width:16%"></span><em>8px</em></div>
+                <div class="tk-row"><code>--space-3</code><span class="tk-bar" style="width:26%"></span><em>12px</em></div>
+                <div class="tk-row sel"><code>--space-4</code><span class="tk-bar" style="width:38%"></span><em>16px</em><span class="tk-check">✓</span></div>
+                <div class="tk-row"><code>--space-5</code><span class="tk-bar" style="width:52%"></span><em>20px</em></div>
+              </div>
+            </div>
             <div class="badges">
               <span>Tailwind</span><span>CSS vars</span><span>Sass</span><span>Vue</span><span>Flutter</span>
             </div>
@@ -967,21 +1309,30 @@ footer { background: var(--charcoal); color: #fff; padding: clamp(56px, 7vw, 88p
               <span><span class="who">Your agent</span>
               <span class="msg"><span class="ok">✓ padding-top: var(--space-4)</span> - traced to <code>Hero.tsx</code>, exact token match. Nearest token proposed for <code>m_18</code>.</span></span>
             </div>
+            <div class="chat-file mini-card">
+              <span class="cf-icon"></span>
+              <span><b>Hero.tsx:42</b><code>padding-top: var(--space-4)</code></span>
+              <span class="cf-check">✓</span>
+            </div>
           </div>
         </div>
 <div class="panel p-canary reveal">
           <h3>A lens for tiny things</h3>
           <p>Tiny element? Padbear scales it up to 3×, bands and badges redrawn crisp.</p>
           <div class="inner">
-            <div class="lens-visual">
-              <div class="lens-el">
-                <div class="lens-el-in"><span class="id-tag" style="position:static">r_9</span></div>
+            <div class="scene-lens">
+              <div class="lens-mini mini-card">
+                <span class="lm-btn"></span>
+                <span class="ml" style="width:78%"></span><span class="ml" style="width:54%"></span>
               </div>
-              <span class="zoom">3× · scaled replica</span>
+              <div class="lens-arrow">→<span>3×</span></div>
+              <div class="lens-big mini-card">
+                <span class="id-tag">r_9</span>
+                <div class="lb-btn"><span class="ml"></span><span class="lb-corner"></span></div>
+              </div>
             </div>
           </div>
         </div>
-      </div>
     </div>
   </div>
 </section>
@@ -993,21 +1344,46 @@ footer { background: var(--charcoal); color: #fff; padding: clamp(56px, 7vw, 88p
       <span class="eyebrow reveal"><i></i>The blind spot</span>
       <h2 class="h2 reveal">No vision, no browser support?<br>Padbear becomes your agent's <span class="hl">eyes</span>.</h2>
     </div>
-    <div class="nv-visual p-violet reveal d1">
+    <div class="nv-bento">
+     <div class="nv-main reveal d1">
       <div class="browser">
         <div class="browser-bar"><i></i><i></i><i></i><span class="url">localhost:3000 - your app</span></div>
         <div class="canvas">
           <div class="nv-chat">
-            <div class="nv-imgs"><span></span><span></span><span></span></div>
+            <div class="nv-imgs"><span><i class="sb"></i><i class="sl w70"></i><i class="sl w50"></i><span class="sbtn"></span><em>hero.png</em></span><span><i class="sb"></i><i class="sl w82"></i><i class="sl w70"></i><i class="sl w50"></i><em>dash.png</em></span><span><i class="sb"></i><i class="sl w70"></i><i class="sl w70"></i><span class="sbtn"></span><em>mobile.png</em></span></div>
             <div class="nv-msg you">check the attached images and change the padding to 4px</div>
-            <div class="nv-msg them">I cannot view or analyze images — the model doesn't have image input capability.</div>
+            <div class="nv-msg them fail">I cannot view or analyze images — the model doesn't have image input capability.</div>
+            <div class="nv-div"><span>With Padbear</span></div>
             <div class="nv-msg you">run npx padbear init</div>
             <div class="nv-msg them">Done - the overlay engine is in public/ and the padbear skill is installed. Reload and hover anything.</div>
             <div class="nv-msg you">change p_13 to 4px</div>
-            <div class="nv-msg them">Done - p_13 traces to Hero.tsx:42, and padding-top is now var(--space-4), an exact token match.</div>
+            <div class="nv-msg them win">Done - p_13 traces to Hero.tsx:42, and padding-top is now var(--space-4), an exact token match.<span class="nv-win-chips"><code>p_13</code><i>→</i><code>Hero.tsx:42</code><i>→</i><code class="tok">var(--space-4)</code></span></div>
           </div>
         </div>
       </div>
+     </div>
+     <div class="nv-rail">
+       <div class="nv-card reveal d2">
+         <div class="nv-caps mini-card">
+           <div class="nv-cap"><span>image input</span><b>✕ unavailable</b></div>
+           <div class="nv-cap"><span>browser control</span><b>✕ unavailable</b></div>
+           <div class="nv-cap"><span>screenshots</span><b>✕ filename only</b></div>
+           <div class="nv-cap yes"><span>code + Padbear IDs</span><b>✓ readable</b></div>
+         </div>
+         <h3>Made for text-only models</h3>
+         <p>Your screenshot is just a filename to them. Padbear gives them IDs in code they already read.</p>
+       </div>
+       <div class="nv-card reveal d3">
+         <div class="nv-file">
+           <span class="nf-icon"></span>
+           <span><b>Hero.tsx</b><code>padding-top: <mark>var(--space-4)</mark></code></span>
+           <span class="nf-no">:42</span>
+         </div>
+         <h3>IDs trace it</h3>
+         <p>One ID names the exact declaration. Your agent edits the token, not a vibe.</p>
+         <div class="nv-trace"><code>p_13</code><i>→</i><code>Hero.tsx:42</code><i>→</i><code class="tok">var(--space-4)</code></div>
+       </div>
+     </div>
     </div>
   </div>
 </section>
@@ -1076,35 +1452,38 @@ footer { background: var(--charcoal); color: #fff; padding: clamp(56px, 7vw, 88p
       <p class="lede reveal d1">Everything Padbear adds to your project, on the record.</p>
     </div>
     <div class="fact-grid reveal d1">
-      <div class="fact fv-violet">
-        <div class="fact-visual"><span class="fv-ghost-file" style="top:30px"></span><span class="fv-ghost-file" style="top:44px; opacity: 0.6"></span><span class="fv-file"><i></i>padbear-engine.js<b>98 KB</b></span></div>
+      <div class="fact f-span2">
+        <div class="fact-visual fv-violet"><span class="fv-stack"><span class="fv-sheet back1"></span><span class="fv-sheet back2"></span><span class="fv-filecard mini-card"><span class="fv-js">JS</span><span class="fv-meta"><b>padbear-engine.js</b><i></i><i class="short"></i></span><b class="fv-size">98 KB</b></span></span></div>
         <span class="name">One static file</span>
         <span class="line">About 98 KB, zero dependencies, no build step. Copied into your static dir and that is it.</span>
       </div>
-      <div class="fact fv-mint">
-        <div class="fact-visual"><span class="fv-chipcol"><span class="fv-tabs"><span class="on">dev</span><span>prod</span></span><code class="fv-code">&lt;script src="padbear-engine.js" data-padbear&gt;</code></span></div>
+      <div class="fact f-span4">
+        <div class="fact-visual fv-mint"><span class="fv-editor mini-card"><span class="fv-ed-bar"><i></i><i></i><span class="fv-ed-file">index.html</span><span class="fv-tabs"><span class="on">dev</span><span>prod</span></span></span><span class="fv-ed-lines"><code><em>&lt;div class="hero"&gt;</em></code><code class="hit">&lt;script src="padbear-engine.js" data-padbear&gt;</code><code><em>&lt;/div&gt;</em></code></span></span></div>
         <span class="name">You own the switch</span>
         <span class="line">One line in your HTML - in while you tweak, out when you ship. Nothing automatic, nothing hidden in your build.</span>
       </div>
-      <div class="fact fv-canary">
-        <div class="fact-visual"><span class="fv-zeros"><span>cookies<b>0</b></span><span>analytics<b>0</b></span><span>uploads<b>0</b></span></span></div>
+      <div class="fact f-span2">
+        <div class="fact-visual fv-canary"><span class="fv-panel mini-card"><span class="fv-panel-head"><b>outgoing requests</b><span class="fv-shield">✓ private</span></span><span class="fv-prow"><i></i>cookies<b>0</b></span><span class="fv-prow"><i></i>analytics<b>0</b></span><span class="fv-prow"><i></i>uploads<b>0</b></span></span></div>
         <span class="name">Zero cookies, zero telemetry</span>
         <span class="line">Every measurement happens in your browser. Nothing leaves the page - no accounts, no analytics, no uploads.</span>
       </div>
-      <div class="fact fv-aqua">
-        <div class="fact-visual"><span class="fv-toks"><b>p_13</b><b>16px</b><b>var(--space-4)</b></span></div>
-        <span class="name">Bring your own tokens</span>
-        <span class="line">Comes from your scale, not ours. The engine invents nothing - badges suggest from your system.</span>
+      <div class="fact f-span2">
+        <div class="fact-visual fv-aqua" role="img" aria-label="Illustration of a design-token spacing scale: --space-1 at 4px up to --space-5 at 20px, with --space-4 at 16px highlighted."><span class="fv-scale" aria-hidden="true"><span class="fv-srow"><code>--space-1</code><i style="width:11%"></i><em>4px</em></span><span class="fv-srow"><code>--space-2</code><i style="width:20%"></i><em>8px</em></span><span class="fv-srow"><code>--space-3</code><i style="width:31%"></i><em>12px</em></span><span class="fv-srow on"><code>--space-4</code><i style="width:43%"></i><em>16px</em></span><span class="fv-srow"><code>--space-5</code><i style="width:58%"></i><em>20px</em></span></span></div>
+        <span class="name">Bring your own design tokens</span>
+        <span class="line">Your design tokens are the named spacing values in your CSS variables or Tailwind scale - not AI tokens. The engine invents nothing; badges suggest from your system.</span>
       </div>
-      <div class="fact fv-peach">
-        <div class="fact-visual"><span class="fv-dom"><b>tailwind</b><b>react</b><b>vue</b><b>scss</b><b>css</b><b>html</b></span></div>
+      <div class="fact f-span2">
+        <div class="fact-visual fv-peach"><span class="fv-tabscene mini-card"><span class="fv-tabrow"><span class="on">index.html</span><span>App.tsx</span><span>main.vue</span></span><span class="fv-tabbody"><span class="ml" style="width:72%"></span><span class="ml" style="width:52%"></span><span class="ml" style="width:63%"></span></span><span class="fv-tabchips"><b>style.scss</b><b>plain.css</b><b>CSS Modules</b></span></span></div>
         <span class="name">Any DOM stack</span>
         <span class="line">Plus CSS Modules and plain HTML - the engine reads computed styles. Flutter gets an analyzer-based index.</span>
       </div>
-      <div class="fact fv-pink">
-        <div class="fact-visual"><span class="fv-undo"><b>padbear-engine.js</b><i>→</i><s></s></span></div>
-        <span class="name">Reversible</span>
-        <span class="line">Takes the engine, script tag and skill back out. Your token dictionary stays yours.</span>
+      <div class="fact fact--wide f-wide">
+        <div class="fact-visual fv-pink"><span class="fv-rev"><span class="fv-rev-card gone mini-card"><b>padbear-engine.js</b><code>&lt;script …&gt; removed</code><i>✕</i></span><span class="fv-rev-arrow">→</span><span class="fv-rev-card keep mini-card"><b>padbear.tokens.json</b><code>your scale, untouched</code><i>✓</i></span></span></div>
+        <div class="fact-text">
+          <span class="name">Reversible</span>
+          <span class="line">Takes the engine, script tag and skill back out. Your token dictionary stays yours.</span>
+          <code class="fact-cmd"><span class="p">$</span> npx padbear remove</code>
+        </div>
       </div>
     </div>
 
