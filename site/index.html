@@ -743,13 +743,15 @@ footer :focus-visible, .nav.dark :focus-visible, .install :focus-visible { outli
   padding: clamp(14px, 1.8vw, 20px); background: oklch(0.935 0.028 293);
   box-shadow: var(--shadow-subtle);
 }
-.nv-rail { grid-column: span 2; display: grid; gap: 18px; min-width: 0; }
+.nv-rail { grid-column: span 2; display: grid; grid-template-rows: 1fr auto; gap: 18px; min-width: 0; }
 .nv-card {
   background: #fff; border: 1px solid var(--hair); border-radius: 20px;
   padding: clamp(20px, 2.2vw, 26px); box-shadow: var(--shadow-subtle);
   display: flex; flex-direction: column;
 }
 .nv-card h3 { font-size: 1.15rem; font-weight: 500; letter-spacing: -0.02em; margin-top: 16px; }
+.nv-rail .nv-card:first-child h3 { margin-top: auto; padding-top: 18px; }
+.nv-rail .nv-card:last-child h3 { margin-top: 28px; }
 .nv-card p { color: var(--ash); font-size: 13.5px; line-height: 1.6; margin-top: 7px; }
 .nv-card p code { font-family: var(--mono); font-size: 0.88em; background: var(--cream); border: 1px solid var(--hair); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
 .nv-thumbs { position: relative; display: flex; gap: 9px; }
@@ -822,6 +824,7 @@ footer :focus-visible, .nav.dark :focus-visible, .install :focus-visible { outli
 .nv-file {
   display: flex; align-items: center; gap: 10px; background: var(--cream);
   border: 1px solid var(--hair); border-radius: 12px; padding: 10px 12px;
+  box-shadow: 0 12px 26px rgba(17, 17, 17, 0.10), 0 2px 6px rgba(17, 17, 17, 0.05);
 }
 .nf-icon { flex: none; width: 24px; height: 28px; border-radius: 5px; background: var(--pad); }
 .nv-file b { display: block; font: 500 11px var(--mono); color: var(--ink); }
